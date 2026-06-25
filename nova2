@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOVAONE Civilization Laboratory</title>
+  <!-- Tailwind CSS for structural layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            bgDark: '#000000',
+            panelDark: '#0D0D11',
+            borderDark: 'rgba(255, 255, 255, 0.05)',
+            energy: '#00d2ff',
+            ai: '#d1d5db',
+            abundance: '#00f5d4',
+            ketone: '#00b4d8',
+            zeon: '#e5a93b',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+    /* Subtle overlay grid lines to evoke a laboratory instrument dashboard */
+    .bg-grid {
+      background-size: 40px 40px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.012) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.012) 1px, transparent 1px);
+    }
+    /* Sleek range inputs */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.08);
+      height: 4px;
+      border-radius: 2px;
+      outline: none;
+      transition: background 0.2s;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffffff;
+      cursor: pointer;
+      transition: transform 0.1s, background-color 0.2s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.3);
+    }
+    /* Highlighting active sliders */
+    .energy-slider::-webkit-slider-thumb { background: #00d2ff !important; }
+    .ai-slider::-webkit-slider-thumb { background: #d1d5db !important; }
+    .automation-slider::-webkit-slider-thumb { background: #00f5d4 !important; }
+    
+    /* Scrollbar customization */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #000000;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1f1f2e;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #2d2d3f;
+    }
+    /* Pulse animations for status lights */
+    @keyframes subtlePulse {
+      0%, 100% { opacity: 0.8; }
+      50% { opacity: 0.3; }
+    }
+    .pulse-status {
+      animation: subtlePulse 3s infinite ease-in-out;
+    }
+    /* Red alert overlay for structural stress tests */
+    .emergency-flash {
+      animation: flashRed 1.5s infinite;
+    }
+    @keyframes flashRed {
+      0%, 100% { border-color: rgba(239, 68, 68, 0.2); box-shadow: 0 0 10px rgba(239, 68, 68, 0.05); }
+      50% { border-color: rgba(239, 68, 68, 0.6); box-shadow: 0 0 20px rgba(239, 68, 68, 0.2); }
+    }
+  </style>
+</head>
+<body class="bg-grid min-h-screen flex flex-col antialiased">
+
+  <!-- TOP INSTRUMENTATION HEADER -->
+  <header class="border-b border-white/5 bg-[#050508]/90 backdrop-blur px-6 py-4 flex flex-wrap justify-between items-center gap-4 z-50">
+    <div class="flex items-center space-x-3">
+      <div class="w-2.5 h-2.5 bg-emerald-500 rounded-full pulse-status shadow-[0_0_8px_rgba(16,185,129,0.5)]"></div>
+      <div>
+        <h1 class="text-sm font-bold tracking-[0.25em] text-white uppercase font-mono">NOVAONE CIVILIZATION LABORATORY</h1>
+        <p class="text-[10px] text-zinc-500 font-mono">SYS.VER: 4.9.1-ALPHA // PHYSICAL COORDINATION ENGINE</p>
+      </div>
+    </div>
+    
+    <!-- METADATA READOUTS -->
+    <div class="flex items-center gap-6 text-xs font-mono">
+      <div class="hidden md:flex flex-col text-right">
+        <span class="text-zinc-500 text-[9px] uppercase tracking-wider">Simulation Space</span>
+        <span class="text-zinc-300">Macro-Physical Transition</span>
+      </div>
+      <div class="hidden sm:flex flex-col text-right">
+        <span class="text-zinc-500 text-[9px] uppercase tracking-wider">System State</span>
+        <span id="system-health-badge" class="text-emerald-400">NOMINAL STABILITY</span>
+      </div>
+      <div class="flex flex-col text-right">
+        <span class="text-zinc-500 text-[9px] uppercase tracking-wider">Computational Epoch</span>
+        <span id="epoch-time" class="text-zinc-400">2026-06-25 21:00:00</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN ADAPTIVE WORKSPACE -->
+  <main class="flex-grow p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 max-w-[1920px] mx-auto w-full">
+    
+    <!-- COLUMN 1: CONTROLS & PARADIGMS (4 Cols) -->
+    <section class="lg:col-span-4 flex flex-col gap-6">
+      
+      <!-- PRESET CONTROLLER (Section 11) -->
+      <div class="bg-[#0D0D11] border border-white/5 rounded-lg p-5 flex flex-col gap-4">
+        <div class="flex justify-between items-center border-b border-white/5 pb-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400 font-mono">Civilization Presets</h2>
+          <span class="text-[10px] text-zinc-600 font-mono">Macro Config</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <button onclick="setPreset('industrial')" class="preset-btn py-2 px-3 rounded bg-white/[0.02] border border-white/5 hover:bg-white/[0.08] hover:border-zinc-500 transition text-left text-zinc-300 font-mono">
+            ■ Industrial Era
+          </button>
+          <button onclick="setPreset('digital')" class="preset-btn py-2 px-3 rounded bg-white/[0.02] border border-white/5 hover:bg-white/[0.08] hover:border-zinc-500 transition text-left text-zinc-300 font-mono">
+            ■ Digital Age
+          </button>
+          <button onclick="setPreset('ai')" class="preset-btn py-2 px-3 rounded bg-white/[0.02] border border-white/5 hover:bg-white/[0.08] hover:border-zinc-500 transition text-left text-zinc-300 font-mono">
+            ■ AI Acceleration
+          </button>
+          <button onclick="setPreset('agi')" class="preset-btn py-2 px-3 rounded bg-white/[0.02] border border-white/5 hover:bg-white/[0.08] hover:border-zinc-500 transition text-left text-zinc-300 font-mono">
+            ■ AGI Integration
+          </button>
+          <button onclick="setPreset('energyAbundance')" class="preset-btn py-2 px-3 rounded bg-white/[0.02] border border-white/5 hover:bg-white/[0.08] hover:border-zinc-500 transition text-left text-zinc-300 font-mono">
+            ■ Energy Abundance
+          </button>
+          <button onclick="setPreset('postScarcity')" class="preset-btn py-2 px-3 rounded bg-white/[0.02] border border-white/5 hover:bg-white/[0.08] hover:border-zinc-500 transition text-left text-zinc-300 font-mono">
+            ■ Post-Scarcity
+          </button>
+          <button onclick="setPreset('resourceCrisis')" class="preset-btn py-2 px-3 rounded bg-white/[0.02] border border-white/5 hover:bg-white/[0.08] hover:border-zinc-500 transition text-left text-red-400/80 border-red-950/20 hover:border-red-900/50 font-mono">
+            ▲ Resource Crisis
+          </button>
+          <button onclick="setPreset('planetary')" class="preset-btn py-2 px-3 rounded bg-white/[0.02] border border-white/5 hover:bg-white/[0.08] hover:border-zinc-500 transition text-left text-zinc-300 font-mono">
+            ■ Planetary Scale
+          </button>
+        </div>
+      </div>
+
+      <!-- PHYSICAL REALITY CONTROLS (Section 2) -->
+      <div class="bg-[#0D0D11] border border-white/5 rounded-lg p-5 flex flex-col gap-5 flex-grow">
+        <div class="flex justify-between items-center border-b border-white/5 pb-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400 font-mono">Physical Reality Controls</h2>
+          <span class="text-[10px] text-zinc-600 font-mono">Primary Drivers</span>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Population -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex justify-between text-xs font-mono">
+              <span class="text-zinc-400">Population</span>
+              <span id="val-population" class="text-white font-semibold">8.0 Billion</span>
+            </div>
+            <input type="range" id="ctrl-population" min="100000" max="20000000000" step="100000" class="w-full">
+            <div class="flex justify-between text-[9px] text-zinc-600 font-mono">
+              <span>100k</span>
+              <span>20 Billion</span>
+            </div>
+          </div>
+
+          <!-- Energy Production -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex justify-between text-xs font-mono">
+              <span class="text-energy font-medium">Energy Production</span>
+              <span id="val-energy" class="text-energy font-semibold">25,000 TWh</span>
+            </div>
+            <input type="range" id="ctrl-energy" min="1" max="1000000" step="100" class="w-full energy-slider">
+            <div class="flex justify-between text-[9px] text-zinc-600 font-mono">
+              <span>1 TWh</span>
+              <span>1,000,000 TWh</span>
+            </div>
+          </div>
+
+          <!-- AI Capability -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex justify-between text-xs font-mono">
+              <span class="text-zinc-400">AI Capability</span>
+              <span id="val-ai" class="text-white font-semibold">45%</span>
+            </div>
+            <input type="range" id="ctrl-ai" min="0" max="100" step="1" class="w-full ai-slider">
+            <div class="flex justify-between text-[9px] text-zinc-600 font-mono">
+              <span>Biological Base</span>
+              <span>Universal Cognitive Layer</span>
+            </div>
+          </div>
+
+          <!-- Automation Level -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex justify-between text-xs font-mono">
+              <span class="text-abundance font-medium">Automation Level</span>
+              <span id="val-automation" class="text-abundance font-semibold">35%</span>
+            </div>
+            <input type="range" id="ctrl-automation" min="0" max="100" step="1" class="w-full automation-slider">
+            <div class="flex justify-between text-[9px] text-zinc-600 font-mono">
+              <span>Manual Labor</span>
+              <span>Autonomous Production</span>
+            </div>
+          </div>
+
+          <!-- Grid layout for secondary physical sliders to optimize dashboard density -->
+          <div class="grid grid-cols-2 gap-4 pt-2 border-t border-white/5">
+            <div class="flex flex-col gap-1">
+              <label class="text-[10px] text-zinc-500 uppercase font-mono">Manufacturing Cap.</label>
+              <input type="range" id="ctrl-mfg" min="1" max="1000" value="50" class="w-full">
+              <span id="val-mfg" class="text-xs text-zinc-300 font-mono font-semibold">50x</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label class="text-[10px] text-zinc-500 uppercase font-mono">Agricultural Cap.</label>
+              <input type="range" id="ctrl-agri" min="1" max="1000" value="40" class="w-full">
+              <span id="val-agri" class="text-xs text-zinc-300 font-mono font-semibold">40x</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label class="text-[10px] text-zinc-500 uppercase font-mono">Compute Capacity</label>
+              <input type="range" id="ctrl-compute" min="1" max="10000" value="100" class="w-full">
+              <span id="val-compute" class="text-xs text-zinc-300 font-mono font-semibold">100x</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label class="text-[10px] text-zinc-500 uppercase font-mono">Resource Efficiency</label>
+              <input type="range" id="ctrl-efficiency" min="0" max="100" value="40" class="w-full">
+              <span id="val-efficiency" class="text-xs text-zinc-300 font-mono font-semibold">40%</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label class="text-[10px] text-zinc-500 uppercase font-mono">Scientific Progress</label>
+              <input type="range" id="ctrl-science" min="0" max="100" value="30" class="w-full">
+              <span id="val-science" class="text-xs text-zinc-300 font-mono font-semibold">30%</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label class="text-[10px] text-zinc-500 uppercase font-mono">Infrastructure Quality</label>
+              <input type="range" id="ctrl-infrastructure" min="0" max="100" value="45" class="w-full">
+              <span id="val-infrastructure" class="text-xs text-zinc-300 font-mono font-semibold">45%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STRESS TEST ENGINE (Section 12) -->
+      <div id="stress-panel" class="bg-[#0D0D11] border border-white/5 rounded-lg p-5 flex flex-col gap-3 transition-all duration-300">
+        <div class="flex justify-between items-center border-b border-white/5 pb-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-red-500 font-mono">Stress Test Engine</h2>
+          <span class="text-[10px] text-red-950 font-mono">Hazard Sim</span>
+        </div>
+        <p class="text-[11px] text-zinc-500 font-mono leading-relaxed">
+          Trigger systemic volatility to test civilization dynamics under severe physical or technological shock.
+        </p>
+        <button onclick="triggerStressTest()" class="w-full py-3 bg-red-950/20 border border-red-500/20 hover:bg-red-900/40 hover:border-red-500/70 transition-all text-red-400 font-bold font-mono text-xs uppercase tracking-widest rounded shadow-sm">
+          ⚡ BREAK THE CIVILIZATION
+        </button>
+        <div id="stress-alert" class="hidden text-[11px] bg-red-950/10 border border-red-900/50 p-2.5 rounded text-red-300 font-mono leading-relaxed mt-1">
+          <strong>ALERT:</strong> <span id="stress-alert-text">No current events.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUMN 2: PRIMARY LAB FEEDBACKS (4 Cols) -->
+    <section class="lg:col-span-4 flex flex-col gap-6">
+      
+      <!-- CIVILIZATION OVERVIEW (Section 1 with added Sparkline vectors) -->
+      <div class="bg-[#0D0D11] border border-white/5 rounded-lg p-5 flex flex-col gap-4">
+        <div class="flex justify-between items-center border-b border-white/5 pb-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400 font-mono">Civilization Overview</h2>
+          <span id="badge-stage" class="text-[10px] text-abundance bg-abundance/5 border border-abundance/20 px-2 py-0.5 rounded font-mono">Early Digital</span>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-4">
+          <div class="border-l border-zinc-800 pl-3">
+            <span class="text-[10px] text-zinc-500 uppercase tracking-wider block font-mono">Population</span>
+            <span id="stat-population" class="text-lg font-bold font-mono">8.0B</span>
+          </div>
+          <div class="border-l border-zinc-800 pl-3">
+            <span class="text-[10px] text-zinc-500 uppercase tracking-wider block font-mono">Energy Output</span>
+            <span id="stat-energy" class="text-lg font-bold font-mono text-energy">25k TWh</span>
+          </div>
+          <div class="border-l border-zinc-800 pl-3">
+            <span class="text-[10px] text-zinc-500 uppercase tracking-wider block font-mono">Total Economic Scale</span>
+            <span id="stat-gdp" class="text-lg font-bold font-mono text-emerald-400">120.5T</span>
+          </div>
+          <div class="border-l border-zinc-800 pl-3">
+            <span class="text-[10px] text-zinc-500 uppercase tracking-wider block font-mono">Automation Level</span>
+            <span id="stat-automation" class="text-lg font-bold font-mono text-abundance">35%</span>
+          </div>
+          <!-- Sparkline 1: Stability -->
+          <div class="border-l border-zinc-800 pl-3 flex flex-col justify-between">
+            <div>
+              <span class="text-[10px] text-zinc-500 uppercase tracking-wider block font-mono">System Stability</span>
+              <span id="stat-stability" class="text-lg font-bold font-mono text-zinc-200">92%</span>
+            </div>
+            <svg class="w-full h-6 mt-1 text-emerald-500/40" viewBox="0 0 100 30" preserveAspectRatio="none">
+              <path id="sparkline-stability" fill="none" stroke="currentColor" stroke-width="1.5" d="M 0 15 L 100 15" />
+            </svg>
+          </div>
+          <!-- Sparkline 2: Abundance -->
+          <div class="border-l border-zinc-800 pl-3 flex flex-col justify-between">
+            <div>
+              <span class="text-[10px] text-zinc-500 uppercase tracking-wider block font-mono">Abundance Level</span>
+              <span id="stat-abundance" class="text-lg font-bold font-mono text-cyan-400">41%</span>
+            </div>
+            <svg class="w-full h-6 mt-1 text-cyan-500/40" viewBox="0 0 100 30" preserveAspectRatio="none">
+              <path id="sparkline-abundance" fill="none" stroke="currentColor" stroke-width="1.5" d="M 0 15 L 100 15" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- CIVILIZATION NETWORK VISUALIZATION (Section 9) -->
+      <div class="bg-[#0D0D11] border border-white/5 rounded-lg p-5 flex flex-col gap-3 flex-grow min-h-[300px]">
+        <div class="flex justify-between items-center border-b border-white/5 pb-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400 font-mono">Structural Flow Topology</h2>
+          <span class="text-[10px] text-zinc-600 font-mono">Physical & Logic Connections</span>
+        </div>
+        <div class="relative flex-grow bg-black/50 border border-white/[0.02] rounded overflow-hidden flex items-center justify-center">
+          <canvas id="flow-canvas" class="w-full h-full block min-h-[240px]"></canvas>
+          <div class="absolute bottom-2 left-2 right-2 flex justify-between text-[8px] text-zinc-600 font-mono px-1">
+            <span>● Blue: Energy</span>
+            <span>● Silver: AI</span>
+            <span>● Green: Goods</span>
+            <span>● Gold: Equity</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABUNDANCE ENGINE (Section 4) -->
+      <div class="bg-[#0D0D11] border border-white/5 rounded-lg p-5 flex flex-col gap-4">
+        <div class="flex justify-between items-center border-b border-white/5 pb-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-abundance font-mono">Abundance Cost Engine</h2>
+          <span class="text-[10px] text-zinc-600 font-mono">Post-Scarcity Trajectory</span>
+        </div>
+        <p class="text-[11px] text-zinc-500 font-mono leading-relaxed">
+          Productive automation and high resource efficiency cause marginal costs of vital structures to decline.
+        </p>
+        
+        <div class="space-y-3 pt-1">
+          <!-- Food Cost -->
+          <div class="flex flex-col gap-1">
+            <div class="flex justify-between text-xs font-mono">
+              <span class="text-zinc-400">Agricultural Supply (Unit Cost)</span>
+              <span id="cost-food-val" class="text-zinc-300">8.2 / 100</span>
+            </div>
+            <div class="w-full bg-white/[0.04] h-1.5 rounded overflow-hidden">
+              <div id="cost-food-bar" class="bg-abundance h-full transition-all duration-300" style="width: 8.2%"></div>
+            </div>
+          </div>
+          
+          <!-- Housing Cost -->
+          <div class="flex flex-col gap-1">
+            <div class="flex justify-between text-xs font-mono">
+              <span class="text-zinc-400">Housing & Construction</span>
+              <span id="cost-housing-val" class="text-zinc-300">22.1 / 100</span>
+            </div>
+            <div class="w-full bg-white/[0.04] h-1.5 rounded overflow-hidden">
+              <div id="cost-housing-bar" class="bg-abundance h-full transition-all duration-300" style="width: 22.1%"></div>
+            </div>
+          </div>
+
+          <!-- Manufacturing Cost -->
+          <div class="flex flex-col gap-1">
+            <div class="flex justify-between text-xs font-mono">
+              <span class="text-zinc-400">Industrial Goods</span>
+              <span id="cost-mfg-val" class="text-zinc-300">18.4 / 100</span>
+            </div>
+            <div class="w-full bg-white/[0.04] h-1.5 rounded overflow-hidden">
+              <div id="cost-mfg-bar" class="bg-abundance h-full transition-all duration-300" style="width: 18.4%"></div>
+            </div>
+          </div>
+
+          <!-- Transportation Cost -->
+          <div class="flex flex-col gap-1">
+            <div class="flex justify-between text-xs font-mono">
+              <span class="text-zinc-400">Physical Logistics</span>
+              <span id="cost-trans-val" class="text-zinc-300">14.0 / 100</span>
+            </div>
+            <div class="w-full bg-white/[0.04] h-1.5 rounded overflow-hidden">
+              <div id="cost-trans-bar" class="bg-abundance h-full transition-all duration-300" style="width: 14%"></div>
+            </div>
+          </div>
+
+          <!-- Compute Cost -->
+          <div class="flex flex-col gap-1">
+            <div class="flex justify-between text-xs font-mono">
+              <span class="text-zinc-400">Algorithmic Compute</span>
+              <span id="cost-comp-val" class="text-zinc-300">42.5 / 100</span>
+            </div>
+            <div class="w-full bg-white/[0.04] h-1.5 rounded overflow-hidden">
+              <div id="cost-comp-bar" class="bg-abundance h-full transition-all duration-300" style="width: 42.5%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUMN 3: ECONOMIC & HUMAN DYNAMICS (4 Cols) -->
+    <section class="lg:col-span-4 flex flex-col gap-6">
+      
+      <!-- PHYSICAL OUTPUT ENGINE (Section 3) -->
+      <div class="bg-[#0D0D11] border border-white/5 rounded-lg p-5 flex flex-col gap-4">
+        <div class="flex justify-between items-center border-b border-white/5 pb-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400 font-mono">Physical Output Engine</h2>
+          <span class="text-[10px] text-zinc-600 font-mono">Computed Real Output</span>
+        </div>
+        <div class="grid grid-cols-2 gap-x-4 gap-y-3 text-xs font-mono">
+          <div class="flex flex-col">
+            <span class="text-[10px] text-zinc-500 uppercase">Food Yield</span>
+            <span id="out-food" class="text-zinc-200 font-bold">1.2B Tons/yr</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-[10px] text-zinc-500 uppercase">Built Housing</span>
+            <span id="out-housing" class="text-zinc-200 font-bold">82M Units/yr</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-[10px] text-zinc-500 uppercase">Logistics Cap</span>
+            <span id="out-logistics" class="text-zinc-200 font-bold">410B p-km</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-[10px] text-zinc-500 uppercase">Compute Pool</span>
+            <span id="out-compute" class="text-zinc-200 font-bold">14,200 ExaFLOPs</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-[10px] text-zinc-500 uppercase">Energy Per Person</span>
+            <span id="out-energy-pp" class="text-zinc-200 font-bold">3,125 kWh</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-[10px] text-zinc-500 uppercase">Resource Supply</span>
+            <span id="out-resource" class="text-zinc-200 font-bold">Abundant</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- HUMAN PARTICIPATION & AI ALIGNMENT (Sections 5 & 6) -->
+      <div class="bg-[#0D0D11] border border-white/5 rounded-lg p-5 flex flex-col gap-4">
+        <div class="flex justify-between items-center border-b border-white/5 pb-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400 font-mono">Human-AI Alignment</h2>
+          <span class="text-[10px] text-zinc-600 font-mono">Workforce Evolution</span>
+        </div>
+        
+        <div class="space-y-4">
+          <!-- Automation / Labor shifts -->
+          <div class="grid grid-cols-2 gap-4 border-b border-white/5 pb-3">
+            <div>
+              <span class="text-[10px] text-zinc-500 block uppercase font-mono">Human Labor Demand</span>
+              <span id="stat-labor-demand" class="text-sm font-semibold font-mono text-zinc-200">65.0%</span>
+            </div>
+            <div>
+              <span class="text-[10px] text-zinc-500 block uppercase font-mono">Human Purpose Index</span>
+              <span id="stat-purpose" class="text-sm font-semibold font-mono text-cyan-400">76%</span>
+            </div>
+          </div>
+
+          <!-- Workforce breakdown -->
+          <div>
+            <span class="text-[10px] text-zinc-400 font-semibold block uppercase font-mono mb-2">High-Order Human Allocation</span>
+            <div class="grid grid-cols-3 gap-2 text-[10px] font-mono text-zinc-400">
+              <div class="bg-white/[0.01] p-1.5 rounded border border-white/5">
+                <span class="text-zinc-500 block">Sci/Eng</span>
+                <span id="work-scientists" class="font-bold text-zinc-300">12.5%</span>
+              </div>
+              <div class="bg-white/[0.01] p-1.5 rounded border border-white/5">
+                <span class="text-zinc-500 block">Creative</span>
+                <span id="work-artists" class="font-bold text-zinc-300">18.2%</span>
+              </div>
+              <div class="bg-white/[0.01] p-1.5 rounded border border-white/5">
+                <span class="text-zinc-500 block">Stewardship</span>
+                <span id="work-educators" class="font-bold text-zinc-300">22.4%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KETONE EXCHANGE & ZEON OWNERSHIP (Sections 7 & 8) -->
+      <div class="bg-[#0D0D11] border border-white/5 rounded-lg p-5 flex flex-col gap-4">
+        <div class="flex justify-between items-center border-b border-white/5 pb-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400 font-mono">Coordination & Equity</h2>
+          <span class="text-[10px] text-zinc-600 font-mono">Dual-Layer Protocol</span>
+        </div>
+
+        <!-- Ketones Exchange -->
+        <div class="border border-ketone/10 bg-ketone/[0.01] p-3.5 rounded-lg flex flex-col gap-2">
+          <div class="flex justify-between items-center">
+            <h3 class="text-xs font-bold text-ketone uppercase font-mono tracking-wider">Ketone Exchange Layer</h3>
+            <span class="text-[9px] text-zinc-500 uppercase font-mono">Medium of Flow</span>
+          </div>
+          <p class="text-[10px] text-zinc-400 font-mono leading-relaxed">
+            Measures coordination throughput and local resource delivery speed. Not designed for systemic accumulation.
+          </p>
+          <div class="grid grid-cols-2 gap-3 pt-2 text-xs font-mono">
+            <div>
+              <span class="text-[9px] text-zinc-500 block uppercase">Exchange Velocity</span>
+              <span id="ketone-velocity" class="text-zinc-200 font-semibold">4.8x</span>
+            </div>
+            <div>
+              <span class="text-[9px] text-zinc-500 block uppercase">Purchasing Power</span>
+              <span id="ketone-power" class="text-zinc-200 font-semibold">120.2</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Zeon Ownership -->
+        <div class="border border-zeon/15 bg-zeon/[0.01] p-3.5 rounded-lg flex flex-col gap-2">
+          <div class="flex justify-between items-center">
+            <h3 class="text-xs font-bold text-zeon uppercase font-mono tracking-wider">Zeon Ownership Layer</h3>
+            <span class="text-[9px] text-zinc-500 uppercase font-mono">Civic Alignment</span>
+          </div>
+          <p class="text-[10px] text-zinc-400 font-mono leading-relaxed">
+            Represents systemic alignment, stewardship, and governance. Generated via contribution, time, and engagement, rather than direct financial purchase.
+          </p>
+          <div class="grid grid-cols-2 gap-3 pt-2 text-xs font-mono">
+            <div>
+              <span class="text-[9px] text-zinc-500 block uppercase">Distributed Stake</span>
+              <span id="zeon-distribution" class="text-zinc-200 font-semibold">88.5%</span>
+            </div>
+            <div>
+              <span class="text-[9px] text-zinc-500 block uppercase">Governance Stability</span>
+              <span id="zeon-influence" class="text-zinc-200 font-semibold">High Alignment</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OPEN QUESTIONS ENGINE (Section 10) -->
+      <div class="bg-[#0D0D11] border border-white/5 rounded-lg p-5 flex flex-col gap-3">
+        <div class="flex justify-between items-center border-b border-white/5 pb-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400 font-mono">Open Societal Questions</h2>
+          <span class="text-[10px] text-zinc-600 font-mono">Inquiry Engine</span>
+        </div>
+        <div id="questions-box" class="text-xs font-mono bg-white/[0.01] border border-white/5 p-3 rounded leading-relaxed text-zinc-300">
+          Evaluating structural conditions...
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FUTURE TIMELINE PANEL (Section 13) -->
+  <footer class="mt-auto border-t border-white/5 bg-[#050508]/80 backdrop-blur px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4 z-50 font-mono">
+    <div class="flex flex-col text-center md:text-left">
+      <span class="text-zinc-500 text-[9px] uppercase tracking-wider">Temporal Projection Target</span>
+      <span class="text-zinc-300 text-xs">Observe projected development pathways by Epoch:</span>
+    </div>
+    
+    <div class="flex flex-wrap gap-2 justify-center">
+      <button onclick="setYear(2025)" class="timeline-btn py-1.5 px-4 rounded bg-white/[0.02] border border-white/5 hover:bg-white/[0.08] text-xs transition-all text-zinc-400">
+        2025
+      </button>
+      <button onclick="setYear(2035)" class="timeline-btn py-1.5 px-4 rounded bg-white/[0.02] border border-white/5 hover:bg-white/[0.08] text-xs transition-all text-zinc-400">
+        2035
+      </button>
+      <button onclick="setYear(2050)" class="timeline-btn py-1.5 px-4 rounded bg-white/[0.02] border border-white/5 hover:bg-white/[0.08] text-xs transition-all text-zinc-400 text-energy">
+        2050
+      </button>
+      <button onclick="setYear(2075)" class="timeline-btn py-1.5 px-4 rounded bg-white/[0.02] border border-white/5 hover:bg-white/[0.08] text-xs transition-all text-zinc-400">
+        2075
+      </button>
+      <button onclick="setYear(2100)" class="timeline-btn py-1.5 px-4 rounded bg-white/[0.02] border border-white/5 hover:bg-white/[0.08] text-xs transition-all text-zinc-400">
+        2100
+      </button>
+      <button onclick="setYear(2150)" class="timeline-btn py-1.5 px-4 rounded bg-white/[0.02] border border-white/5 hover:bg-white/[0.08] text-xs transition-all text-zinc-400 text-abundance">
+        2150
+      </button>
+    </div>
+  </footer>
+
+  <!-- DYNAMIC CORE LAB SCRIPT -->
+  <script>
+    // State Model
+    const simState = {
+      population: 8000000000,
+      energy: 25000,
+      ai: 45,
+      automation: 35,
+      mfg: 50,
+      agri: 40,
+      compute: 100,
+      efficiency: 40,
+      science: 30,
+      infrastructure: 45,
+      activeStressTest: false,
+      currentYear: 2026
+    };
+
+    // History Tracking for Vector Sparklines
+    const historyData = {
+      stability: [],
+      abundance: [],
+      maxLength: 35
+    };
+
+    // Target States for Smooth Interpolation
+    const targetState = JSON.parse(JSON.stringify(simState));
+
+    // Preset Data Configuration
+    const PRESETS = {
+      industrial: {
+        population: 1500000000, energy: 50, ai: 0, automation: 5,
+        mfg: 5, agri: 5, compute: 1, efficiency: 10, science: 15, infrastructure: 20
+      },
+      digital: {
+        population: 7800000000, energy: 25000, ai: 15, automation: 30,
+        mfg: 50, agri: 45, compute: 500, efficiency: 40, science: 50, infrastructure: 55
+      },
+      ai: {
+        population: 8500000000, energy: 85000, ai: 75, automation: 60,
+        mfg: 150, agri: 180, compute: 4000, efficiency: 65, science: 75, infrastructure: 70
+      },
+      agi: {
+        population: 9000000000, energy: 200000, ai: 95, automation: 85,
+        mfg: 400, agri: 450, compute: 8000, efficiency: 80, science: 90, infrastructure: 85
+      },
+      energyAbundance: {
+        population: 10000000000, energy: 800000, ai: 90, automation: 90,
+        mfg: 800, agri: 850, compute: 9000, efficiency: 90, science: 95, infrastructure: 95
+      },
+      postScarcity: {
+        population: 12000000000, energy: 1000000, ai: 100, automation: 100,
+        mfg: 1000, agri: 1000, compute: 10000, efficiency: 99, science: 100, infrastructure: 100
+      },
+      resourceCrisis: {
+        population: 11000000000, energy: 8000, ai: 20, automation: 25,
+        mfg: 40, agri: 20, compute: 100, efficiency: 8, science: 30, infrastructure: 25
+      },
+      planetary: {
+        population: 18000000000, energy: 950000, ai: 98, automation: 95,
+        mfg: 950, agri: 900, compute: 9500, efficiency: 95, science: 98, infrastructure: 98
+      }
+    };
+
+    // Timeline Configuration
+    const TIMELINE = {
+      2025: { population: 8050000000, energy: 22000, ai: 35, automation: 28, mfg: 40, agri: 38, compute: 150, efficiency: 38, science: 32, infrastructure: 44 },
+      2035: { population: 8800000000, energy: 65000, ai: 68, automation: 52, mfg: 120, agri: 110, compute: 2200, efficiency: 58, science: 65, infrastructure: 64 },
+      2050: { population: 9700000000, energy: 180000, ai: 92, automation: 78, mfg: 320, agri: 340, compute: 7500, efficiency: 78, science: 85, infrastructure: 82 },
+      2075: { population: 11200000000, energy: 480000, ai: 98, automation: 92, mfg: 650, agri: 700, compute: 9200, efficiency: 88, science: 94, infrastructure: 92 },
+      2100: { population: 12500000000, energy: 920000, ai: 100, automation: 98, mfg: 950, agri: 980, compute: 10000, efficiency: 96, science: 98, infrastructure: 98 },
+      2150: { population: 15000000000, energy: 1000000, ai: 100, automation: 100, mfg: 1000, agri: 1000, compute: 10000, efficiency: 99, science: 100, infrastructure: 100 }
+    };
+
+    // Bind DOM Sliders
+    const inputs = {
+      population: document.getElementById('ctrl-population'),
+      energy: document.getElementById('ctrl-energy'),
+      ai: document.getElementById('ctrl-ai'),
+      automation: document.getElementById('ctrl-automation'),
+      mfg: document.getElementById('ctrl-mfg'),
+      agri: document.getElementById('ctrl-agri'),
+      compute: document.getElementById('ctrl-compute'),
+      efficiency: document.getElementById('ctrl-efficiency'),
+      science: document.getElementById('ctrl-science'),
+      infrastructure: document.getElementById('ctrl-infrastructure')
+    };
+
+    // Tracking active drag element to bypass loop conflicts during manual tuning
+    let activelyTunedInput = null;
+
+    Object.keys(inputs).forEach(key => {
+      const inputEl = inputs[key];
+      inputEl.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        targetState[key] = val;
+        simState[key] = val; // Force immediate values on drag to prevent visual lag
+        simState.currentYear = 'Custom Configuration';
+      });
+      inputEl.addEventListener('mousedown', () => { activelyTunedInput = key; });
+      inputEl.addEventListener('touchstart', () => { activelyTunedInput = key; });
+      inputEl.addEventListener('mouseup', () => { activelyTunedInput = null; });
+      inputEl.addEventListener('touchend', () => { activelyTunedInput = null; });
+    });
+
+    function setPreset(name) {
+      const preset = PRESETS[name];
+      if (preset) {
+        Object.keys(preset).forEach(key => {
+          targetState[key] = preset[key];
+        });
+        simState.currentYear = 'Custom Preset';
+      }
+    }
+
+    function setYear(year) {
+      const state = TIMELINE[year];
+      if (state) {
+        Object.keys(state).forEach(key => {
+          targetState[key] = state[key];
+        });
+        simState.currentYear = year;
+      }
+    }
+
+    // Stress Test Engine logic
+    function triggerStressTest() {
+      if (simState.activeStressTest) return;
+      
+      simState.activeStressTest = true;
+      const panel = document.getElementById('stress-panel');
+      const alertBox = document.getElementById('stress-alert');
+      const alertText = document.getElementById('stress-alert-text');
+      
+      panel.classList.add('emergency-flash');
+      alertBox.classList.remove('hidden');
+      
+      const scenarios = [
+        {
+          name: "Macro-Energy Infrastructure Collapse",
+          effect: () => {
+            targetState.energy = Math.max(1, targetState.energy * 0.15);
+            targetState.infrastructure = Math.max(0, targetState.infrastructure - 35);
+          },
+          desc: "Widespread infrastructure decoupling events reduce total available kinetic energy by 85%."
+        },
+        {
+          name: "Abrupt Cognitive Singularity (AI Cascade)",
+          effect: () => {
+            targetState.ai = 100;
+            targetState.automation = 98;
+            targetState.compute = Math.min(10000, targetState.compute * 3);
+          },
+          desc: "AI cognitive capability scales exponentially, decoupling physical oversight chains."
+        },
+        {
+          name: "Ecological System Backlash",
+          effect: () => {
+            targetState.efficiency = Math.max(0, targetState.efficiency - 45);
+            targetState.agri = Math.max(1, targetState.agri * 0.25);
+          },
+          desc: "Planetary ecological stress factors severely diminish food production output and logistical resource efficiency."
+        },
+        {
+          name: "Governance & Coordination Paralysis",
+          effect: () => {
+            targetState.infrastructure = Math.max(0, targetState.infrastructure - 40);
+            targetState.efficiency = Math.max(0, targetState.efficiency - 30);
+          },
+          desc: "Social trust decoupling breaks distribution channels, limiting raw resource processing and general efficiency."
+        }
+      ];
+
+      const chosen = scenarios[Math.floor(Math.random() * scenarios.length)];
+      chosen.effect();
+      alertText.textContent = `${chosen.name}: ${chosen.desc}`;
+
+      setTimeout(() => {
+        panel.classList.remove('emergency-flash');
+        alertBox.classList.add('hidden');
+        simState.activeStressTest = false;
+      }, 14000);
+    }
+
+    // Number formatting helper
+    function formatNum(value, type) {
+      if (type === 'population') {
+        if (value >= 1e9) return (value / 1e9).toFixed(2) + ' B';
+        if (value >= 1e6) return (value / 1e6).toFixed(1) + ' M';
+        return value.toLocaleString();
+      }
+      if (type === 'energy') {
+        return value.toLocaleString(undefined, { maximumFractionDigits: 0 }) + ' TWh';
+      }
+      return value.toFixed(1);
+    }
+
+    // Dynamic SVG Sparkline Generator
+    function updateSparkline(pathId, data, isRedAlert) {
+      const path = document.getElementById(pathId);
+      if (!path || data.length < 2) return;
+      const min = Math.min(...data);
+      const max = Math.max(...data);
+      const range = max - min || 1;
+      
+      let pathString = '';
+      data.forEach((val, index) => {
+        const x = (index / (data.length - 1)) * 100;
+        const y = 30 - ((val - min) / range) * 24 - 3; // Keep within margins
+        pathString += `${index === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
+      });
+      path.setAttribute('d', pathString);
+      
+      // Toggle alerts on sparkline color Class
+      if (isRedAlert) {
+        path.parentElement.setAttribute('class', 'w-full h-6 mt-1 text-red-500/50');
+      } else {
+        path.parentElement.setAttribute('class', pathId.includes('stability') ? 'w-full h-6 mt-1 text-emerald-500/40' : 'w-full h-6 mt-1 text-cyan-500/40');
+      }
+    }
+
+    // Open Questions Generation engine
+    function updateQuestions(metrics) {
+      const box = document.getElementById('questions-box');
+      let question = "No critical systemic thresholds breached. The model indicates structural stability.";
+      
+      if (simState.automation > 85 && metrics.zeonDistribution < 40) {
+        question = "High Automation meets concentrated governance structure. Without distributed civic stake (Zeons), how does the system sustain social stability?";
+      } else if (simState.automation > 85) {
+        question = "With near-zero human physical labor demand, what replaces traditional career metrics as the primary generator of social utility and human validation?";
+      } else if (simState.energy > 800000 && simState.efficiency < 20) {
+        question = "High absolute energy combined with poor raw structural efficiency threatens systemic heat exhaustion. Can tech progress offset biological load?";
+      } else if (simState.energy < 5000 && simState.population > 10000000000) {
+        question = "Massive metabolic requirements (large population) with severe energy starvation detected. Is structured decarbonization viable under these pressures?";
+      } else if (simState.ai > 90 && simState.science < 40) {
+        question = "Cognitive amplification capabilities vastly outstrip human scientific capacity. Should optimization protocols remain under human oversight limits?";
+      } else if (metrics.stability < 60) {
+        question = "System stability approaches threshold limits. Are core coordinating mechanisms (Ketones) matching local survival and physical distribution needs?";
+      }
+      
+      if (box.innerHTML !== question) {
+        box.innerHTML = question;
+      }
+    }
+
+    // Canvas Flow Topology Setup
+    const canvas = document.getElementById('flow-canvas');
+    const ctx = canvas.getContext('2d');
+    
+    const nodes = [
+      { id: 'humans', name: 'Humans', x: 0.22, y: 0.45, color: '#ffffff', refVar: 'population', baseR: 5 },
+      { id: 'ai', name: 'Cognitive Layer', x: 0.50, y: 0.25, color: '#e2e8f0', refVar: 'ai', baseR: 5 },
+      { id: 'energy', name: 'Energy Grid', x: 0.25, y: 0.82, color: '#00d2ff', refVar: 'energy', baseR: 5 },
+      { id: 'production', name: 'Production Hub', x: 0.78, y: 0.52, color: '#00f5d4', refVar: 'mfg', baseR: 5 },
+      { id: 'knowledge', name: 'Knowledge Core', x: 0.50, y: 0.55, color: '#a1a1aa', refVar: 'science', baseR: 5 },
+      { id: 'governance', name: 'Governance', x: 0.50, y: 0.85, color: '#e5a93b', refVar: 'infrastructure', baseR: 5 },
+      { id: 'ownership', name: 'Zeon Equity', x: 0.78, y: 0.85, color: '#e5a93b', refVar: 'efficiency', baseR: 5 },
+      { id: 'exchange', name: 'Ketone Coordination', x: 0.78, y: 0.25, color: '#00b4d8', refVar: 'automation', baseR: 5 }
+    ];
+
+    const flows = [
+      { from: 'energy', to: 'production', color: '#00d2ff', speedMult: () => simState.energy / 100000 },
+      { from: 'humans', to: 'knowledge', color: '#ffffff', speedMult: () => simState.science / 50 },
+      { from: 'knowledge', to: 'ai', color: '#e2e8f0', speedMult: () => simState.compute / 2000 },
+      { from: 'ai', to: 'production', color: '#d1d5db', speedMult: () => simState.automation / 40 },
+      { from: 'production', to: 'exchange', color: '#00f5d4', speedMult: () => simState.mfg / 200 },
+      { from: 'exchange', to: 'humans', color: '#00b4d8', speedMult: () => (100 - (simState.automation * 0.5)) / 50 },
+      { from: 'humans', to: 'governance', color: '#e5a93b', speedMult: () => 1.0 },
+      { from: 'governance', to: 'ownership', color: '#e5a93b', speedMult: () => simState.science / 50 }
+    ];
+
+    const particles = [];
+    for (let i = 0; i < 40; i++) {
+      particles.push({
+        flowIndex: Math.floor(Math.random() * flows.length),
+        t: Math.random()
+      });
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * window.devicePixelRatio;
+      canvas.height = rect.height * window.devicePixelRatio;
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function drawFlowNetwork(timestamp) {
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      if (w === 0 || h === 0) return;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Draw Connection paths
+      flows.forEach(flow => {
+        const fromNode = nodes.find(n => n.id === flow.from);
+        const toNode = nodes.find(n => n.id === flow.to);
+        if (!fromNode || !toNode) return;
+
+        ctx.beginPath();
+        ctx.moveTo(fromNode.x * w, fromNode.y * h);
+        ctx.lineTo(toNode.x * w, toNode.y * h);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      });
+
+      // Update and Draw Particles
+      particles.forEach(p => {
+        const flow = flows[p.flowIndex];
+        const fromNode = nodes.find(n => n.id === flow.from);
+        const toNode = nodes.find(n => n.id === flow.to);
+        if (!fromNode || !toNode) return;
+
+        const speed = 0.005 * (flow.speedMult() + 0.15);
+        p.t += speed;
+        if (p.t > 1) p.t = 0;
+
+        const px = fromNode.x * w + (toNode.x * w - fromNode.x * w) * p.t;
+        const py = fromNode.y * h + (toNode.y * h - fromNode.y * h) * p.t;
+
+        ctx.beginPath();
+        ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = flow.color;
+        ctx.shadowBlur = 4;
+        ctx.shadowColor = flow.color;
+        ctx.fill();
+        ctx.shadowBlur = 0; 
+      });
+
+      // Pulse multiplier for active elements
+      const pulse = 1 + Math.sin(timestamp * 0.003) * 0.15;
+
+      // Draw Nodes
+      nodes.forEach(node => {
+        const nx = node.x * w;
+        const ny = node.y * h;
+
+        // Dynamic radius scaling based on its state values
+        let scale = 1.0;
+        const val = simState[node.refVar];
+        if (node.refVar === 'energy') scale = Math.min(2.5, val / 150000);
+        else if (node.refVar === 'population') scale = Math.min(2.0, val / 8e9);
+        else scale = 0.5 + (val / 100);
+
+        const radius = node.baseR * scale * pulse;
+
+        ctx.beginPath();
+        ctx.arc(nx, ny, radius, 0, Math.PI * 2);
+        ctx.fillStyle = node.color;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(nx, ny, radius + 4, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = '#a1a1aa';
+        ctx.font = '9px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText(node.name, nx, ny - radius - 8);
+      });
+    }
+
+    let historyCounter = 0;
+
+    // Core Simulation Loop
+    function loop(timestamp) {
+      // 1. Smooth Slider Values towards Target (Easing interpolation)
+      Object.keys(simState).forEach(key => {
+        if (typeof simState[key] === 'number' && key !== 'currentYear') {
+          simState[key] += (targetState[key] - simState[key]) * 0.08;
+        }
+      });
+
+      // Highlight active timeline Button
+      document.querySelectorAll('.timeline-btn').forEach(btn => {
+        const year = parseInt(btn.textContent.trim());
+        if (year === simState.currentYear) {
+          btn.style.backgroundColor = 'rgba(255, 255, 255, 0.08)';
+          btn.style.borderColor = 'rgba(255, 255, 255, 0.3)';
+        } else {
+          btn.style.backgroundColor = '';
+          btn.style.borderColor = '';
+        }
+      });
+
+      // Update UI slider values (excluding the slider actively under manual user control)
+      Object.keys(inputs).forEach(key => {
+        if (activelyTunedInput !== key) {
+          inputs[key].value = simState[key];
+        }
+      });
+
+      // 2. Continuous Mathematical Feedback loops
+      const popBillions = simState.population / 1e9;
+      const energyPerPerson = (simState.energy * 1e9) / simState.population;
+      
+      const efficiencyCoeff = simState.efficiency / 100;
+      const progressCoeff = simState.science / 100;
+      const infrastructureCoeff = simState.infrastructure / 100;
+      
+      const productivityIndex = Math.pow(
+        (1 + (simState.automation / 100) * 3) *
+        (1 + (simState.ai / 100) * 2) *
+        (simState.mfg / 50) *
+        (efficiencyCoeff + 0.1) *
+        (infrastructureCoeff + 0.1),
+        0.55
+      );
+
+      // System GDP Proxy
+      const totalEconomicOutput = productivityIndex * popBillions * Math.pow(simState.energy, 0.3) * 0.8;
+      
+      // Standard Abundance index equation
+      const abundanceLevel = Math.min(100, Math.max(0,
+        ((energyPerPerson / 5000) * 25) +
+        ((simState.automation / 100) * 25) +
+        ((simState.efficiency / 100) * 25) +
+        ((simState.science / 100) * 25)
+      ));
+
+      // Systemic Friction modeling (Decay loops)
+      let baseStability = 95;
+      if (popBillions > 15 && infrastructureCoeff < 0.5) {
+        baseStability -= (popBillions - 15) * 8;
+      }
+      if (simState.automation > 80 && progressCoeff < 0.4) {
+        baseStability -= (simState.automation - 80) * 0.6; 
+      }
+      if (energyPerPerson < 1500) {
+        baseStability -= (1500 - energyPerPerson) * 0.05;
+      }
+      const stability = Math.max(5, Math.min(100, baseStability));
+
+      // Active downward spiral: If stability is catastrophic, decay infrastructure quality target
+      if (stability < 40 && activelyTunedInput !== 'infrastructure') {
+        targetState.infrastructure = Math.max(5, targetState.infrastructure - 0.05);
+      }
+
+      // 3. Dynamic Vector Sparklines updates (Calculated every 15 frames for performance)
+      historyCounter++;
+      if (historyCounter % 15 === 0) {
+        historyData.stability.push(stability);
+        historyData.abundance.push(abundanceLevel);
+        
+        if (historyData.stability.length > historyData.maxLength) historyData.stability.shift();
+        if (historyData.abundance.length > historyData.maxLength) historyData.abundance.shift();
+        
+        updateSparkline('sparkline-stability', historyData.stability, stability < 45);
+        updateSparkline('sparkline-abundance', historyData.abundance, false);
+      }
+
+      // Stage Progression Label
+      let stage = "Early Digital";
+      if (simState.energy < 1000) stage = "Industrial Paradigm";
+      else if (simState.energy >= 500000 && abundanceLevel > 85) stage = "Type I Planetary Scale";
+      else if (simState.automation > 85 && simState.ai > 85) stage = "Autonomous Post-Scarcity";
+      else if (simState.ai > 70) stage = "AGI Integrated Paradigm";
+      else if (simState.energy > 50000) stage = "Late Digital Phase";
+
+      // Calculated Abundance Marginal Costs
+      const foodCost = Math.max(0.5, 100 / ((simState.agri / 20) * (efficiencyCoeff + 0.2) * (1 + (simState.automation / 100) * 1.5)));
+      const housingCost = Math.max(0.8, 100 / ((simState.mfg / 30) * (infrastructureCoeff + 0.2) * (1 + (simState.automation / 100) * 2)));
+      const mfgCost = Math.max(0.4, 100 / ((simState.mfg / 25) * (1 + (simState.automation / 100) * 3)));
+      const transCost = Math.max(0.5, 100 / ((simState.infrastructure / 10) * Math.pow(simState.energy, 0.2)));
+      const computeCost = Math.max(0.01, 100 / ((simState.compute / 50) * (1 + (simState.ai / 100) * 8)));
+
+      // Labor Alignment Variables
+      const humanLaborDemand = Math.max(1, 100 - (simState.automation * 0.95));
+      const humanPurpose = Math.min(100, Math.max(10,
+        (abundanceLevel * 0.4) +
+        ((simState.science / 100) * 30) +
+        ((100 - Math.abs(simState.automation - 50)) * 0.3)
+      ));
+
+      // Human Workforce Allocations
+      const scienceAllocation = 10 + (simState.science / 5);
+      const artAllocation = 15 + (simState.automation / 3);
+      const stewAllocation = 20 + (abundanceLevel / 4);
+
+      // Coordination Layer Values
+      const ketoneVelocity = (productivityIndex * 0.4) + 1.2;
+      const ketonePower = (abundanceLevel * 2.5) + 10;
+      const zeonDist = Math.max(15, 100 - (Math.abs(abundanceLevel - 80) * 0.5));
+
+      // 4. Populate GUI Values
+      document.getElementById('badge-stage').innerText = stage;
+      document.getElementById('stat-population').innerText = formatNum(simState.population, 'population');
+      document.getElementById('stat-energy').innerText = formatNum(simState.energy, 'energy');
+      document.getElementById('stat-gdp').innerText = totalEconomicOutput.toFixed(1) + ' T';
+      document.getElementById('stat-stability').innerText = stability.toFixed(0) + '%';
+      document.getElementById('stat-automation').innerText = simState.automation.toFixed(0) + '%';
+      document.getElementById('stat-abundance').innerText = abundanceLevel.toFixed(0) + '%';
+
+      // Live feedback under slider elements
+      document.getElementById('val-population').innerText = formatNum(simState.population, 'population');
+      document.getElementById('val-energy').innerText = formatNum(simState.energy, 'energy');
+      document.getElementById('val-ai').innerText = simState.ai.toFixed(0) + '%';
+      document.getElementById('val-automation').innerText = simState.automation.toFixed(0) + '%';
+      document.getElementById('val-mfg').innerText = simState.mfg.toFixed(0) + 'x';
+      document.getElementById('val-agri').innerText = simState.agri.toFixed(0) + 'x';
+      document.getElementById('val-compute').innerText = simState.compute.toFixed(0) + 'x';
+      document.getElementById('val-efficiency').innerText = simState.efficiency.toFixed(0) + '%';
+      document.getElementById('val-science').innerText = simState.science.toFixed(0) + '%';
+      document.getElementById('val-infrastructure').innerText = simState.infrastructure.toFixed(0) + '%';
+
+      // Computed Physical Output metrics
+      document.getElementById('out-food').innerText = (popBillions * 0.4 * (simState.agri / 40)).toFixed(2) + ' B Tons/yr';
+      document.getElementById('out-housing').innerText = (popBillions * 12 * (simState.mfg / 50)).toFixed(0) + ' M Units/yr';
+      document.getElementById('out-logistics').innerText = (popBillions * 60 * (simState.infrastructure / 45)).toFixed(0) + ' B p-km';
+      document.getElementById('out-compute').innerText = (simState.compute * 142).toLocaleString(undefined, { maximumFractionDigits: 0 }) + ' ExaFLOPs';
+      document.getElementById('out-energy-pp').innerText = energyPerPerson.toLocaleString(undefined, { maximumFractionDigits: 0 }) + ' kWh';
+      document.getElementById('out-resource').innerText = abundanceLevel > 70 ? 'Optimal Excess' : (abundanceLevel > 40 ? 'Sustainable' : 'Critical Scarcity');
+
+      // Update Marginal Abundance cost bars
+      document.getElementById('cost-food-val').innerText = foodCost.toFixed(1) + ' / 100';
+      document.getElementById('cost-food-bar').style.width = Math.min(100, foodCost) + '%';
+      
+      document.getElementById('cost-housing-val').innerText = housingCost.toFixed(1) + ' / 100';
+      document.getElementById('cost-housing-bar').style.width = Math.min(100, housingCost) + '%';
+
+      document.getElementById('cost-mfg-val').innerText = mfgCost.toFixed(1) + ' / 100';
+      document.getElementById('cost-mfg-bar').style.width = Math.min(100, mfgCost) + '%';
+
+      document.getElementById('cost-trans-val').innerText = transCost.toFixed(1) + ' / 100';
+      document.getElementById('cost-trans-bar').style.width = Math.min(100, transCost) + '%';
+
+      document.getElementById('cost-comp-val').innerText = computeCost.toFixed(1) + ' / 100';
+      document.getElementById('cost-comp-bar').style.width = Math.min(100, computeCost) + '%';
+
+      // Work Labor reads
+      document.getElementById('stat-labor-demand').innerText = humanLaborDemand.toFixed(1) + '%';
+      document.getElementById('stat-purpose').innerText = humanPurpose.toFixed(0) + '%';
+      document.getElementById('work-scientists').innerText = scienceAllocation.toFixed(1) + '%';
+      document.getElementById('work-artists').innerText = artAllocation.toFixed(1) + '%';
+      document.getElementById('work-educators').innerText = stewAllocation.toFixed(1) + '%';
+
+      // Protocols Layer values
+      document.getElementById('ketone-velocity').innerText = ketoneVelocity.toFixed(1) + 'x';
+      document.getElementById('ketone-power').innerText = ketonePower.toFixed(0);
+      document.getElementById('zeon-distribution').innerText = zeonDist.toFixed(1) + '%';
+      document.getElementById('zeon-influence').innerText = zeonDist > 75 ? 'Optimal Alignment' : (zeonDist > 45 ? 'System Strain' : 'Severe Fracture');
+
+      // Top Status Bar Indicators
+      const badge = document.getElementById('system-health-badge');
+      if (stability > 80) {
+        badge.innerText = 'NOMINAL STABILITY';
+        badge.className = 'text-emerald-400';
+      } else if (stability > 45) {
+        badge.innerText = 'VOLATILITY WARNING';
+        badge.className = 'text-amber-400';
+      } else {
+        badge.innerText = 'COORDINATION FAILURE';
+        badge.className = 'text-red-500 font-bold pulse-status';
+      }
+
+      // Check heuristics for societal questions
+      updateQuestions({ stability, zeonDistribution: zeonDist });
+
+      // Redraw Canvas Flow network
+      drawFlowNetwork(timestamp);
+
+      requestAnimationFrame(loop);
+    }
+
+    // Dynamic epoch tracking
+    setInterval(() => {
+      const now = new Date();
+      document.getElementById('epoch-time').innerText = now.toISOString().replace('T', ' ').substring(0, 19);
+    }, 1000);
+
+    // Initial setup
+    setPreset('digital');
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
